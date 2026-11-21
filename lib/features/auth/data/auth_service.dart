@@ -113,6 +113,9 @@ class AuthService {
     _sessionToken = null;
   }
 
+  Future<String?> getAccessToken() async =>
+      _sessionToken ?? await _readToken();
+
   Future<String?> _readToken() async {
     try {
       return await _tokenStorage.read();

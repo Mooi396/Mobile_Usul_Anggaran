@@ -9,16 +9,18 @@ void main() {
   test('memuat daftar panduan dari endpoint backend', () async {
     final api = GuidebookApi(
       baseUrl: 'http://localhost:5000',
+      accessTokenProvider: () async => 'mobile-token',
       client: MockClient((request) async {
         expect(request.method, 'GET');
         expect(request.url.path, '/guidebooks');
+        expect(request.headers['authorization'], 'Bearer mobile-token');
         return http.Response(
           jsonEncode([
             {
               'id': 12,
               'judul': 'Panduan pengajuan',
-              'konten': 'Langkah pengajuan.',
-              'gambar': '/uploads/guidebook/panduan.png',
+              'gambar': ['/uploads/guidebook/panduan.png'],
+              'kategori': 'operator',
             },
           ]),
           200,
@@ -32,6 +34,7 @@ void main() {
     expect(guidebooks.single.id, 12);
     expect(guidebooks.single.judul, 'Panduan pengajuan');
     expect(guidebooks.single.gambar, '/uploads/guidebook/panduan.png');
+    expect(guidebooks.single.kategori, 'operator');
     expect(
       api.imageUri(guidebooks.single.gambar!).toString(),
       'http://localhost:5000/uploads/guidebook/panduan.png',
@@ -41,14 +44,16 @@ void main() {
   test('memuat detail panduan berdasarkan id', () async {
     final api = GuidebookApi(
       baseUrl: 'http://localhost:5000/',
+      accessTokenProvider: () async => 'mobile-token',
       client: MockClient((request) async {
         expect(request.url.path, '/guidebooks/12');
+        expect(request.headers['authorization'], 'Bearer mobile-token');
         return http.Response(
           jsonEncode({
             'id': 12,
             'judul': 'Panduan pengajuan',
-            'konten': 'Langkah detail.',
-            'gambar': null,
+            'gambar': ['/uploads/guidebook/detail.png'],
+            'kategori': 'operator',
           }),
           200,
         );
@@ -58,13 +63,15 @@ void main() {
     final guidebook = await api.getGuidebook(12);
 
     expect(guidebook.id, 12);
-    expect(guidebook.konten, 'Langkah detail.');
-    expect(guidebook.gambar, isNull);
+    expect(guidebook.konten, isEmpty);
+    expect(guidebook.gambar, '/uploads/guidebook/detail.png');
+    expect(guidebook.kategori, 'operator');
   });
 
   test('menampilkan pesan backend untuk respons API gagal', () async {
     final api = GuidebookApi(
       baseUrl: 'http://localhost:5000',
+      accessTokenProvider: () async => 'mobile-token',
       client: MockClient(
         (_) async =>
             http.Response(jsonEncode({'msg': 'Panduan tidak ditemukan.'}), 404),

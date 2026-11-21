@@ -15,11 +15,14 @@ abstract interface class GuidebookRepository {
 class GuidebookApi implements GuidebookRepository {
   GuidebookApi({
     required String baseUrl,
+    required Future<String?> Function() accessTokenProvider,
     http.Client? client,
   })  : _baseUri = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'),
+        _accessTokenProvider = accessTokenProvider,
         _client = client ?? http.Client();
 
   final Uri _baseUri;
+  final Future<String?> Function() _accessTokenProvider;
   final http.Client _client;
 
   @override
@@ -76,7 +79,11 @@ class GuidebookApi implements GuidebookRepository {
 
   Future<http.Response> _get(Uri uri) async {
     try {
-      return await _client.get(uri).timeout(const Duration(seconds: 15));
+      final token = await _accessTokenProvider();
+      return await _client.get(
+        uri,
+        headers: token == null ? null : {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
     } on Exception catch (error) {
       throw GuidebookApiException(
         'Tidak dapat terhubung ke server. Periksa koneksi internet dan alamat API.',

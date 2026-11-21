@@ -9,12 +9,14 @@ import 'guidebook_detail_screen.dart';
 class GuidebookScreen extends StatefulWidget {
   const GuidebookScreen({
     required this.repository,
+    required this.userRole,
     this.userName,
     this.onLogout,
     super.key,
   });
 
   final GuidebookRepository repository;
+  final String userRole;
   final String? userName;
   final Future<void> Function()? onLogout;
 
@@ -26,6 +28,8 @@ class _GuidebookScreenState extends State<GuidebookScreen> {
   final _searchController = TextEditingController();
   late Future<List<Guidebook>> _guidebooksFuture;
   String _query = '';
+
+  String get _categoryLabel => _guidebookCategoryName(widget.userRole);
 
   @override
   void initState() {
@@ -110,7 +114,9 @@ class _GuidebookScreenState extends State<GuidebookScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Panduan penggunaan',
+                    widget.userRole == 'superadmin'
+                        ? 'Semua panduan'
+                        : 'Panduan $_categoryLabel',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           color: const Color(0xFF1E293B),
                           fontWeight: FontWeight.w700,
@@ -127,7 +133,9 @@ class _GuidebookScreenState extends State<GuidebookScreen> {
                   ],
                   const SizedBox(height: 8),
                   Text(
-                    'Temukan langkah dan informasi untuk menggunakan sistem Usul Anggaran.',
+                    widget.userRole == 'superadmin'
+                        ? 'Anda dapat melihat panduan dari semua kategori.'
+                        : 'Panduan yang ditampilkan sesuai kategori akun $_categoryLabel.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: const Color(0xFF64748B),
                           height: 1.5,
@@ -211,7 +219,9 @@ class _GuidebookScreenState extends State<GuidebookScreen> {
                           ? 'Belum ada panduan'
                           : 'Panduan tidak ditemukan',
                       message: guidebooks.isEmpty
-                          ? 'Panduan akan muncul di sini setelah tersedia.'
+                          ? widget.userRole == 'superadmin'
+                              ? 'Panduan akan muncul di sini setelah tersedia.'
+                              : 'Belum ada panduan untuk kategori $_categoryLabel.'
                           : 'Coba gunakan kata kunci yang berbeda.',
                       actionLabel:
                           guidebooks.isEmpty ? null : 'Hapus pencarian',
@@ -232,6 +242,7 @@ class _GuidebookScreenState extends State<GuidebookScreen> {
                     itemBuilder: (context, index) => _GuidebookCard(
                       guidebook: filteredGuidebooks[index],
                       repository: widget.repository,
+                      showCategory: widget.userRole == 'superadmin',
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (context) => GuidebookDetailScreen(
@@ -252,15 +263,36 @@ class _GuidebookScreenState extends State<GuidebookScreen> {
   }
 }
 
+String _guidebookCategoryName(String role) {
+  switch (role) {
+    case 'operator':
+      return 'Operator';
+    case 'pimpinan_unit':
+      return 'Pimpinan Unit';
+    case 'tim_sakip':
+      return 'Tim SAKIP';
+    case 'spi':
+      return 'SPI';
+    case 'kpa':
+      return 'KPA';
+    case 'superadmin':
+      return 'Semua Kategori';
+    default:
+      return role;
+  }
+}
+
 class _GuidebookCard extends StatelessWidget {
   const _GuidebookCard({
     required this.guidebook,
     required this.repository,
+    required this.showCategory,
     required this.onTap,
   });
 
   final Guidebook guidebook;
   final GuidebookRepository repository;
+  final bool showCategory;
   final VoidCallback onTap;
 
   @override
@@ -295,15 +327,26 @@ class _GuidebookCard extends StatelessWidget {
                           ),
                     ),
                     const SizedBox(height: 7),
-                    Text(
-                      guidebook.konten,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF64748B),
-                            height: 1.45,
-                          ),
-                    ),
+                    if (showCategory && guidebook.kategori != null) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        _guidebookCategoryName(guidebook.kategori!),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: const Color(0xFF2563EB),
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                    if (guidebook.konten.isNotEmpty)
+                      Text(
+                        guidebook.konten,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF64748B),
+                              height: 1.45,
+                            ),
+                      ),
                   ],
                 ),
               ),

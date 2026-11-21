@@ -108,14 +108,16 @@ class _GuidebookDetailScreenState extends State<GuidebookDetailScreen> {
                       height: 1.25,
                     ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                guidebook.konten,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: const Color(0xFF475569),
-                      height: 1.8,
-                    ),
-              ),
+              if (guidebook.konten.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  guidebook.konten,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: const Color(0xFF475569),
+                        height: 1.8,
+                      ),
+                ),
+              ],
             ],
           );
         },

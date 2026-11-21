@@ -33,10 +33,13 @@ void main() {
     ]);
 
     await tester.pumpWidget(
-      MaterialApp(home: GuidebookScreen(repository: repository)),
+      MaterialApp(
+        home: GuidebookScreen(repository: repository, userRole: 'operator'),
+      ),
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Panduan Operator'), findsOneWidget);
     expect(find.text('Cara mengajukan anggaran'), findsOneWidget);
     await tester.tap(find.text('Cara mengajukan anggaran'));
     await tester.pumpAndSettle();
@@ -51,7 +54,10 @@ void main() {
   testWidgets('menampilkan empty state saat belum ada panduan', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: GuidebookScreen(repository: _FakeGuidebookRepository([])),
+        home: GuidebookScreen(
+          repository: _FakeGuidebookRepository([]),
+          userRole: 'operator',
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -65,6 +71,7 @@ void main() {
       MaterialApp(
         home: GuidebookScreen(
           repository: _FakeGuidebookRepository([]),
+          userRole: 'operator',
           onLogout: () async {
             logoutCount++;
           },
@@ -97,7 +104,9 @@ void main() {
     ]);
 
     await tester.pumpWidget(
-      MaterialApp(home: GuidebookScreen(repository: repository)),
+      MaterialApp(
+        home: GuidebookScreen(repository: repository, userRole: 'operator'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'verifikasi');
@@ -105,5 +114,35 @@ void main() {
 
     expect(find.text('Panduan verifikasi'), findsOneWidget);
     expect(find.text('Panduan operator'), findsNothing);
+  });
+
+  testWidgets('superadmin melihat label kategori di setiap panduan',
+      (tester) async {
+    final repository = _FakeGuidebookRepository([
+      const Guidebook(
+        id: 1,
+        judul: 'Panduan operator',
+        kategori: 'operator',
+      ),
+      const Guidebook(
+        id: 2,
+        judul: 'Panduan SPI',
+        kategori: 'spi',
+      ),
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GuidebookScreen(
+          repository: repository,
+          userRole: 'superadmin',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Semua panduan'), findsOneWidget);
+    expect(find.text('Operator'), findsOneWidget);
+    expect(find.text('SPI'), findsOneWidget);
   });
 }

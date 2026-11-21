@@ -6,6 +6,8 @@ import 'core/config/api_config.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/auth/models/auth_user.dart';
 import 'features/auth/presentation/login_screen.dart';
+import 'features/dashboard/data/unit_dashboard_api.dart';
+import 'features/dashboard/presentation/screens/operator_home_screen.dart';
 import 'features/guidebook/data/guidebook_api.dart';
 import 'features/guidebook/presentation/screens/guidebook_screen.dart';
 
@@ -18,8 +20,15 @@ class UsulAnggaranApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final api = GuidebookApi(baseUrl: ApiConfig.baseUrl);
     final auth = AuthService(baseUrl: ApiConfig.baseUrl);
+    final api = GuidebookApi(
+      baseUrl: ApiConfig.baseUrl,
+      accessTokenProvider: auth.getAccessToken,
+    );
+    final dashboardApi = UnitDashboardApi(
+      baseUrl: ApiConfig.baseUrl,
+      accessTokenProvider: auth.getAccessToken,
+    );
 
     return MaterialApp(
       title: 'Guide Book Usul Anggaran',
@@ -45,7 +54,11 @@ class UsulAnggaranApp extends StatelessWidget {
           ),
         ),
       ),
-      home: _AuthGate(authService: auth, guidebookApi: api),
+      home: _AuthGate(
+        authService: auth,
+        guidebookApi: api,
+        dashboardApi: dashboardApi,
+      ),
     );
   }
 }
@@ -54,10 +67,12 @@ class _AuthGate extends StatefulWidget {
   const _AuthGate({
     required this.authService,
     required this.guidebookApi,
+    required this.dashboardApi,
   });
 
   final AuthService authService;
   final GuidebookApi guidebookApi;
+  final UnitDashboardApi dashboardApi;
 
   @override
   State<_AuthGate> createState() => _AuthGateState();
@@ -184,9 +199,19 @@ class _AuthGateState extends State<_AuthGate> {
       return LoginScreen(authService: widget.authService, onLogin: _onLogin);
     }
 
+    if (_user!.role == 'operator') {
+      return OperatorHomeScreen(
+        dashboardRepository: widget.dashboardApi,
+        guidebookRepository: widget.guidebookApi,
+        userName: _user!.name,
+        onLogout: _onLogout,
+      );
+    }
+
     return GuidebookScreen(
       repository: widget.guidebookApi,
       userName: _user!.name,
+      userRole: _user!.role,
       onLogout: _onLogout,
     );
   }
