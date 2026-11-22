@@ -17,6 +17,9 @@ lib/
     presentation/
       screens/                 Daftar dan detail panduan
       widgets/                 Komponen gambar panduan
+  features/verification/
+    data/                      Client antrean, detail, dan keputusan verifikasi
+    presentation/screens/      Antrean dan progres verifikasi
   main.dart                    Konfigurasi aplikasi dan tema
 test/
   guidebook_api_test.dart      Pengujian kontrak HTTP
@@ -46,6 +49,8 @@ Untuk perangkat Android fisik saat development, gunakan alamat IP LAN komputer y
 - `GET /guidebooks` — daftar panduan.
 - `GET /guidebooks/:id` — detail panduan.
 - `GET /dashboard/unit` — ringkasan dan lima pengajuan terbaru untuk dashboard Operator/Pimpinan Unit.
+- `GET /pengajuans` dan `GET /pengajuans/:id` — antrean sesuai kewenangan role dan detail usulan.
+- `PATCH /pengajuans/:id/verify` — keputusan setujui atau kembalikan dengan catatan.
 - `GET /uploads/guidebook/:filename` — gambar panduan.
 
 Mobile memakai data akun dari tabel `operator` backend (email, nama_operator,
@@ -55,7 +60,7 @@ logout. Token yang ditolak backend akan dihapus dan pengguna diminta login lagi.
 
 Endpoint guidebook memerlukan bearer token dari login. Backend membatasi daftar sesuai kategori role akun (operator, pimpinan_unit, tim_sakip, spi, atau kpa); superadmin dapat melihat semua kategori. Mobile menampilkan kategori akun pada halaman panduan dan label kategori per artikel untuk superadmin. Pengelolaan konten tetap dilakukan melalui aplikasi web. Backend mengirim gambar sebagai array path dan belum menyediakan field konten; aplikasi menampilkan gambar pertama dan judul.
 
-Dashboard verifikasi hanya ditampilkan untuk role `operator`. Data ringkasan dan progres tahap (Operator, Pimpinan Unit, Tim SAKIP, SPI, dan KPA) dimuat dari `GET /dashboard/unit`; backend membatasi data pada unit kerja akun yang sedang login.
+Role `operator` melihat dashboard unit dengan progres tahap verifikasi dan guide book. Role `pimpinan_unit`, `tim_sakip`, `spi`, dan `kpa` mendapat tab verifikasi dan guide book khusus kategorinya; antrean menampilkan rincian anggaran dan catatan revisi, tetapi tidak menampilkan tahapan atau posisi alur. Keputusan hanya dapat dilakukan saat pengajuan berada pada tahap aktif role; pengembalian wajib disertai catatan. Backend membatasi visibilitas dan hak keputusan. `superadmin` tetap diarahkan ke guide book.
 
 ## Validasi
 

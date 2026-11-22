@@ -10,6 +10,8 @@ import 'features/dashboard/data/unit_dashboard_api.dart';
 import 'features/dashboard/presentation/screens/operator_home_screen.dart';
 import 'features/guidebook/data/guidebook_api.dart';
 import 'features/guidebook/presentation/screens/guidebook_screen.dart';
+import 'features/verification/data/verification_api.dart';
+import 'features/verification/presentation/screens/verifier_home_screen.dart';
 
 void main() {
   runApp(const UsulAnggaranApp());
@@ -26,6 +28,10 @@ class UsulAnggaranApp extends StatelessWidget {
       accessTokenProvider: auth.getAccessToken,
     );
     final dashboardApi = UnitDashboardApi(
+      baseUrl: ApiConfig.baseUrl,
+      accessTokenProvider: auth.getAccessToken,
+    );
+    final verificationApi = VerificationApi(
       baseUrl: ApiConfig.baseUrl,
       accessTokenProvider: auth.getAccessToken,
     );
@@ -58,6 +64,7 @@ class UsulAnggaranApp extends StatelessWidget {
         authService: auth,
         guidebookApi: api,
         dashboardApi: dashboardApi,
+        verificationApi: verificationApi,
       ),
     );
   }
@@ -68,11 +75,13 @@ class _AuthGate extends StatefulWidget {
     required this.authService,
     required this.guidebookApi,
     required this.dashboardApi,
+    required this.verificationApi,
   });
 
   final AuthService authService;
   final GuidebookApi guidebookApi;
   final UnitDashboardApi dashboardApi;
+  final VerificationApi verificationApi;
 
   @override
   State<_AuthGate> createState() => _AuthGateState();
@@ -204,6 +213,17 @@ class _AuthGateState extends State<_AuthGate> {
         dashboardRepository: widget.dashboardApi,
         guidebookRepository: widget.guidebookApi,
         userName: _user!.name,
+        onLogout: _onLogout,
+      );
+    }
+
+    if (const {'pimpinan_unit', 'tim_sakip', 'spi', 'kpa'}
+        .contains(_user!.role)) {
+      return VerifierHomeScreen(
+        verificationRepository: widget.verificationApi,
+        guidebookRepository: widget.guidebookApi,
+        userName: _user!.name,
+        userRole: _user!.role,
         onLogout: _onLogout,
       );
     }
