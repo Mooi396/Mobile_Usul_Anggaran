@@ -35,6 +35,7 @@ class _OperatorHomeScreenState extends State<OperatorHomeScreen> {
         children: [
           UnitDashboardScreen(
             repository: widget.dashboardRepository,
+            guidebookRepository: widget.guidebookRepository,
             userName: widget.userName,
             onLogout: widget.onLogout,
           ),

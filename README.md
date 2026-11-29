@@ -60,7 +60,7 @@ logout. Token yang ditolak backend akan dihapus dan pengguna diminta login lagi.
 
 Endpoint guidebook memerlukan bearer token dari login. Backend membatasi daftar sesuai kategori role akun (operator, pimpinan_unit, tim_sakip, spi, atau kpa); superadmin dapat melihat semua kategori. Mobile menampilkan kategori akun pada halaman panduan dan label kategori per artikel untuk superadmin. Pengelolaan konten tetap dilakukan melalui aplikasi web. Backend mengirim gambar sebagai array path dan belum menyediakan field konten; aplikasi menampilkan gambar pertama dan judul.
 
-Role `operator` melihat dashboard unit dengan progres tahap verifikasi dan guide book. Role `pimpinan_unit`, `tim_sakip`, `spi`, dan `kpa` mendapat tab verifikasi dan guide book khusus kategorinya; antrean menampilkan rincian anggaran dan catatan revisi, tetapi tidak menampilkan tahapan atau posisi alur. Keputusan hanya dapat dilakukan saat pengajuan berada pada tahap aktif role; pengembalian wajib disertai catatan. Backend membatasi visibilitas dan hak keputusan. `superadmin` tetap diarahkan ke guide book.
+Role `operator` melihat dashboard unit dengan progres tahap verifikasi serta modul Guide Book yang dimuat dari daftar panduan kategori Operator. Role `pimpinan_unit`, `tim_sakip`, `spi`, dan `kpa` mendapat tab verifikasi dan guide book khusus kategorinya; antrean menampilkan rincian anggaran dan catatan revisi, tetapi tidak menampilkan tahapan atau posisi alur. Keputusan hanya dapat dilakukan saat pengajuan berada pada tahap aktif role; pengembalian wajib disertai catatan. Backend membatasi visibilitas dan hak keputusan. `superadmin` tetap diarahkan ke guide book.
 
 ## Validasi
 
