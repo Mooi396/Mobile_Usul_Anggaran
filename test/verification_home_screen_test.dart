@@ -54,12 +54,16 @@ class _FakeVerificationRepository implements VerificationRepository {
 }
 
 class _FakeGuidebookRepository implements GuidebookRepository {
+  _FakeGuidebookRepository([this.guidebooks = const []]);
+
+  final List<Guidebook> guidebooks;
+
   @override
-  Future<List<Guidebook>> getGuidebooks() async => const [];
+  Future<List<Guidebook>> getGuidebooks() async => guidebooks;
 
   @override
   Future<Guidebook> getGuidebook(int id) async =>
-      throw StateError('Tidak digunakan dalam pengujian.');
+      guidebooks.firstWhere((guidebook) => guidebook.id == id);
 
   @override
   Uri imageUri(String imagePath) => Uri.parse(imagePath);
@@ -74,6 +78,7 @@ void main() {
       MaterialApp(
         home: VerificationHomeScreen(
           repository: repository,
+          guidebookRepository: _FakeGuidebookRepository(),
           userName: 'Petugas SAKIP',
           userRole: 'tim_sakip',
           onLogout: () async {},
@@ -125,5 +130,43 @@ void main() {
 
     expect(find.text('Panduan SPI'), findsOneWidget);
     expect(find.text('Belum ada panduan untuk kategori SPI.'), findsOneWidget);
+  });
+
+  testWidgets('dashboard SAKIP dan SPI menampilkan panduan seperti Operator',
+      (tester) async {
+    for (final role in ['tim_sakip', 'spi']) {
+      final categoryName = role == 'spi' ? 'SPI' : 'Tim SAKIP';
+      final guidebookRepository = _FakeGuidebookRepository([
+        Guidebook(
+          id: 1,
+          judul: 'Panduan $categoryName',
+          konten: 'Panduan pemeriksaan untuk $categoryName.',
+          kategori: role,
+        ),
+      ]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VerificationHomeScreen(
+            repository: _FakeVerificationRepository(),
+            guidebookRepository: guidebookRepository,
+            userName: 'Petugas $categoryName',
+            userRole: role,
+            onLogout: () async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Modul Petunjuk Penggunaan'), findsOneWidget);
+      expect(find.text('1 PANDUAN'), findsOneWidget);
+      for (var attempt = 0;
+          attempt < 6 && find.text('Panduan $categoryName').evaluate().isEmpty;
+          attempt++) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -250));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Panduan $categoryName'), findsOneWidget);
+    }
   });
 }

@@ -1,11 +1,14 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../guidebook/data/guidebook_api.dart';
+import '../../../guidebook/presentation/widgets/guidebook_modules.dart';
 import '../../data/verification_api.dart';
 
 class VerificationHomeScreen extends StatefulWidget {
   const VerificationHomeScreen({
     required this.repository,
+    required this.guidebookRepository,
     required this.userName,
     required this.userRole,
     required this.onLogout,
@@ -13,6 +16,7 @@ class VerificationHomeScreen extends StatefulWidget {
   });
 
   final VerificationRepository repository;
+  final GuidebookRepository guidebookRepository;
   final String userName;
   final String userRole;
   final Future<void> Function() onLogout;
@@ -124,6 +128,13 @@ class _VerificationHomeScreenState extends State<VerificationHomeScreen> {
                 userName: widget.userName,
                 role: widget.userRole,
               ),
+              if (const {'tim_sakip', 'spi'}.contains(widget.userRole)) ...[
+                const SizedBox(height: 18),
+                GuidebookModules(
+                  repository: widget.guidebookRepository,
+                  userRole: widget.userRole,
+                ),
+              ],
               const SizedBox(height: 18),
               TextField(
                 controller: _searchController,

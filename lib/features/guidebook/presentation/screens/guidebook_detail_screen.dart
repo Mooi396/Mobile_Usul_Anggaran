@@ -110,8 +110,68 @@ class _GuidebookDetailScreenState extends State<GuidebookDetailScreen> {
               ),
               if (guidebook.konten.isNotEmpty) ...[
                 const SizedBox(height: 16),
+                if (guidebook.sections.isEmpty)
+                  Text(
+                    guidebook.konten,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: const Color(0xFF475569),
+                          height: 1.8,
+                        ),
+                  )
+                else
+                  ...guidebook.sections.map(
+                    (section) => Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            section.subjudul,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: const Color(0xFF1E293B),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (section.image != null) ...[
+                            GuidebookImage(
+                              repository: widget.repository,
+                              imagePath: section.image,
+                              height: 200,
+                              width: double.infinity,
+                              borderRadius: 16,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          Text(
+                            section.konten,
+                            style:
+                                Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                      color: const Color(0xFF475569),
+                                      height: 1.8,
+                                    ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+              if (guidebook.kesimpulan != null &&
+                  guidebook.kesimpulan!.isNotEmpty) ...[
+                const SizedBox(height: 4),
                 Text(
-                  guidebook.konten,
+                  'Kesimpulan',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: const Color(0xFF1E293B),
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  guidebook.kesimpulan!,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: const Color(0xFF475569),
                         height: 1.8,

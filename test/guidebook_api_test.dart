@@ -68,6 +68,45 @@ void main() {
     expect(guidebook.kategori, 'operator');
   });
 
+  test('memetakan respons guidebook backend yang menggunakan sections',
+      () async {
+    final api = GuidebookApi(
+      baseUrl: 'http://localhost:5000',
+      accessTokenProvider: () async => 'mobile-token',
+      client: MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'id': 12,
+            'judul': 'Panduan pengajuan',
+            'image': 'main-panduan.png',
+            'url': 'http://localhost:5000/storage/guidebook/main-panduan.png',
+            'role': 'operator',
+            'kesimpulan': 'Gunakan data yang valid.',
+            'sections': [
+              {
+                'urutan': 1,
+                'subjudul': 'Langkah awal',
+                'konten': 'Buka menu pengajuan.',
+                'image': 'sec-panduan.png',
+              },
+            ],
+          }),
+          200,
+        );
+      }),
+    );
+
+    final guidebook = await api.getGuidebook(12);
+
+    expect(guidebook.konten, 'Langkah awal\nBuka menu pengajuan.');
+    expect(guidebook.gambar,
+        'http://localhost:5000/storage/guidebook/main-panduan.png');
+    expect(guidebook.kategori, 'operator');
+    expect(guidebook.kesimpulan, 'Gunakan data yang valid.');
+    expect(guidebook.sections, hasLength(1));
+    expect(guidebook.sections.single.subjudul, 'Langkah awal');
+  });
+
   test('menampilkan pesan backend untuk respons API gagal', () async {
     final api = GuidebookApi(
       baseUrl: 'http://localhost:5000',

@@ -37,6 +37,7 @@ class _VerifierHomeScreenState extends State<VerifierHomeScreen> {
         children: [
           VerificationHomeScreen(
             repository: widget.verificationRepository,
+            guidebookRepository: widget.guidebookRepository,
             userName: widget.userName,
             userRole: widget.userRole,
             onLogout: widget.onLogout,
